@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Portfólio — Torneiro Mecânico</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0d0f12;
+      --bg2:      #13171d;
+      --bg3:      #1a2030;
+      --steel:    #2a5caa;
+      --steel-lt: #3a7bd5;
+      --accent:   #e8a020;
+      --white:    #f0f2f5;
+      --muted:    #7a8494;
+      --border:   rgba(255,255,255,0.07);
+      --grid:     rgba(42,92,170,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Barlow', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 0%, black 40%, transparent 100%);
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5vw; height: 68px;
+      background: rgba(13,15,18,0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .nav-logo-icon {
+      width: 38px; height: 38px; background: var(--steel);
+      clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: #fff; letter-spacing: 1px;
+    }
+    .nav-logo-text {
+      font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+      font-size: 17px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--white); line-height: 1.2;
+    }
+    .nav-logo-text span { display: block; color: var(--steel-lt); font-size: 10px; font-weight: 600; letter-spacing: 4px; }
+    .nav-links { display: flex; align-items: center; gap: 36px; }
+    .nav-links a {
+      font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
+      text-decoration: none; transition: color .2s; position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 1px; background: var(--accent); transform: scaleX(0); transition: transform .25s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--white); }
+    .nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); }
+    .nav-cta {
+      background: var(--steel); color: #fff !important; padding: 9px 22px;
+      border-radius: 2px; font-size: 13px !important; transition: background .2s !important;
+    }
+    .nav-cta:hover { background: var(--steel-lt) !important; }
+    .nav-cta::after { display: none !important; }
+
+    /* ─── PAGE HERO ─── */
+    .page-hero {
+      position: relative; z-index: 1;
+      padding: 140px 5vw 64px;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .page-hero::after {
+      content: '⚙';
+      position: absolute; right: 4vw; top: 50%; transform: translateY(-50%);
+      font-size: 260px; opacity: .033;
+      animation: spin 70s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+    .breadcrumb {
+      font-family: 'Barlow Condensed', sans-serif; font-size: 12px;
+      font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .breadcrumb a { color: var(--muted); text-decoration: none; transition: color .2s; }
+    .breadcrumb a:hover { color: var(--steel-lt); }
+    .breadcrumb span { color: var(--accent); }
+
+    .hero-row {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      flex-wrap: wrap; gap: 32px;
+    }
+    .page-hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(52px, 8vw, 110px);
+      line-height: .92; letter-spacing: 2px;
+      animation: fadeUp .7s .1s both;
+    }
+    .page-hero h1 em { font-style: normal; color: transparent; -webkit-text-stroke: 1.5px var(--steel-lt); }
+    .hero-meta {
+      animation: fadeUp .7s .3s both;
+      text-align: right;
+    }
+    .hero-meta p { font-size: 15px; font-weight: 300; color: var(--muted); line-height: 1.7; max-width: 380px; text-align: left; }
+    .hero-count {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 56px; line-height: 1; color: var(--steel-lt);
+      margin-bottom: 4px;
+    }
+    .hero-count span { font-size: 20px; color: var(--muted); }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(20px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* ─── FILTER BAR ─── */
+    .filter-bar {
+      position: relative; z-index: 10;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 5vw;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px;
+      top: 68px; /* compensate nav */
+    }
+    .filter-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-btn {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+      padding: 9px 20px; border-radius: 2px;
+      border: 1px solid var(--border);
+      background: transparent; color: var(--muted);
+      cursor: pointer; transition: all .2s;
+    }
+    .filter-btn:hover { color: var(--white); border-color: rgba(42,92,170,.4); }
+    .filter-btn.active {
+      background: var(--steel); border-color: var(--steel); color: #fff;
+    }
+    .filter-count {
+      font-family: 'Barlow Condensed', sans-serif; font-size: 12px;
+      font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .filter-count span { color: var(--accent); }
+
+    /* ─── GALLERY ─── */
+    .gallery-section {
+      position: relative; z-index: 1;
+      padding: 56px 5vw 80px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+    }
+
+    /* featured items span */
+    .g-item.featured { grid-column: span 2; }
+
+    .g-item {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      aspect-ratio: 4/3;
+      cursor: pointer;
+      transition: border-color .3s;
+    }
+    .g-item.featured { aspect-ratio: unset; min-height: 360px; }
+    .g-item:hover { border-color: rgba(42,92,170,.5); }
+
+    /* placeholder visual */
+    .g-item-bg {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .6s ease, opacity .4s;
+    }
+    .g-item:hover .g-item-bg { transform: scale(1.06); }
+
+    .g-item-bg-pattern {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(42,92,170,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(42,92,170,0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .g-item-icon {
+      font-size: 80px; opacity: .14; position: relative; z-index: 1;
+      user-select: none;
+      animation: spin-slow 20s linear infinite;
+    }
+    @keyframes spin-slow { to { transform: rotate(360deg); } }
+    .g-item.featured .g-item-icon { font-size: 140px; }
+
+    /* gradient color tint per category */
+    .g-item[data-cat="cnc"]         .g-item-bg { background: linear-gradient(135deg,#0d1a30,#0f2040); }
+    .g-item[data-cat="conv"]        .g-item-bg { background: linear-gradient(135deg,#0d1520,#0d2028); }
+    .g-item[data-cat="fresamento"]  .g-item-bg { background: linear-gradient(135deg,#1a1008,#201508); }
+    .g-item[data-cat="manutencao"]  .g-item-bg { background: linear-gradient(135deg,#0d1a18,#0f2018); }
+
+    /* overlay */
+    .g-item-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,12,16,.92) 0%, rgba(10,12,16,.1) 55%, transparent 100%);
+      transition: opacity .3s;
+    }
+
+    /* top-right tag */
+    .g-item-tag {
+      position: absolute; top: 16px; right: 16px; z-index: 3;
+      font-family: 'Barlow Condensed', sans-serif; font-size: 10px;
+      font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 2px;
+    }
+    .g-item[data-cat="cnc"]        .g-item-tag { background: rgba(42,92,170,.85); color: #fff; }
+    .g-item[data-cat="conv"]       .g-item-tag { background: rgba(58,123,213,.85); color: #fff; }
+    .g-item[data-cat="fresamento"] .g-item-tag { background: rgba(160,100,20,.85); color: #fff; }
+    .g-item[data-cat="manutencao"] .g-item-tag { background: rgba(30,140,80,.85); color: #fff; }
+
+    /* zoom icon on hover */
+    .g-item-zoom {
+      position: absolute; top: 50%; left: 50%; z-index: 4;
+      transform: translate(-50%,-50%) scale(0);
+      width: 52px; height: 52px;
+      background: rgba(42,92,170,.9);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+      pointer-events: none;
+    }
+    .g-item:hover .g-item-zoom { transform: translate(-50%,-50%) scale(1); }
+
+    /* bottom info */
+    .g-item-info {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 3;
+      padding: 20px 22px 18px;
+      transform: translateY(6px); opacity: 0;
+      transition: transform .3s, opacity .3s;
+    }
+    .g-item:hover .g-item-info { transform: translateY(0); opacity: 1; }
+
+    .g-item-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 17px; letter-spacing: 1px; text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .g-item-sub {
+      font-size: 12px; font-weight: 300; color: var(--muted); letter-spacing: .5px;
+    }
+    .g-item-spec {
+      margin-top: 8px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    /* always-visible title for non-hover context */
+    .g-item-title-static {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 2;
+      padding: 16px 20px 14px;
+    }
+    .g-item-title-static .t { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; }
+    .g-item-title-static .s { font-size: 12px; color: var(--muted); font-weight: 300; margin-top: 2px; }
+
+    /* ─── LIGHTBOX ─── */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(8,10,13,.96);
+      backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .3s;
+    }
+    .lightbox.open { opacity: 1; pointer-events: all; }
+    .lb-inner {
+      position: relative;
+      max-width: 760px; width: 90vw;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+    }
+    .lb-visual {
+      width: 100%; aspect-ratio: 16/9;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .lb-visual-bg {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .lb-icon { font-size: 120px; opacity: .2; position: relative; z-index: 1; }
+    .lb-body { padding: 32px 36px 36px; }
+    .lb-cat {
+      font-family: 'Barlow Condensed', sans-serif; font-size: 11px;
+      font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 10px;
+    }
+    .lb-title {
+      font-family: 'Bebas Neue', sans-serif; font-size: 38px;
+      line-height: 1; letter-spacing: 1px; margin-bottom: 14px;
+    }
+    .lb-desc { font-size: 14px; font-weight: 300; color: var(--muted); line-height: 1.7; margin-bottom: 24px; }
+    .lb-specs { display: flex; flex-wrap: wrap; gap: 20px; }
+    .lb-spec { display: flex; flex-direction: column; gap: 3px; }
+    .lb-spec-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .lb-spec-value { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 1px; color: var(--white); }
+    .lb-close {
+      position: absolute; top: 16px; right: 16px;
+      width: 36px; height: 36px; border-radius: 2px;
+      background: rgba(255,255,255,.07); border: 1px solid var(--border);
+      color: var(--white); font-size: 18px; line-height: 36px; text-align: center;
+      cursor: pointer; transition: background .2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lb-close:hover { background: rgba(255,255,255,.15); }
+    .lb-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      display: flex; gap: 0;
+    }
+    .lb-nav-prev { left: -56px; }
+    .lb-nav-next { right: -56px; }
+    .lb-nav-btn {
+      width: 48px; height: 48px;
+      background: var(--bg2); border: 1px solid var(--border);
+      color: var(--white); font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background .2s, border-color .2s;
+      border-radius: 2px;
+    }
+    .lb-nav-btn:hover { background: var(--steel); border-color: var(--steel); }
+
+    /* ─── STATS STRIP ─── */
+    .stats-strip {
+      position: relative; z-index: 1;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 40px 5vw;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+    .stat-cell {
+      padding: 8px 32px;
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .stat-cell:first-child { padding-left: 0; }
+    .stat-cell:last-child { border-right: none; }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 46px; line-height: 1; color: var(--white);
+    }
+    .stat-num span { color: var(--accent); }
+    .stat-label {
+      font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
+      color: var(--muted); font-weight: 600;
+    }
+
+    /* ─── CTA ─── */
+    .cta-section {
+      background: var(--steel);
+      padding: 80px 5vw;
+      position: relative; overflow: hidden; z-index: 1;
+    }
+    .cta-section::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg,rgba(0,0,0,.2) 0%,transparent 60%); }
+    .cta-section::after {
+      content: '⚙'; position: absolute; right: 5vw; top: 50%; transform: translateY(-50%);
+      font-size: 220px; opacity: .06; animation: spin 50s linear infinite;
+    }
+    .cta-inner { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 40px; flex-wrap: wrap; }
+    .cta-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(32px,4.5vw,58px); line-height: 1; letter-spacing: 1px; }
+    .cta-sub { margin-top: 10px; font-size: 15px; font-weight: 300; color: rgba(255,255,255,.8); }
+    .btn-white {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: #fff; color: var(--steel); text-decoration: none;
+      font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px;
+      letter-spacing: 2px; text-transform: uppercase; padding: 17px 36px; border-radius: 2px;
+      transition: transform .2s, background .2s; white-space: nowrap;
+    }
+    .btn-white:hover { transform: translateY(-2px); background: #f0f4ff; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: #080a0d; padding: 56px 5vw 32px;
+      position: relative; z-index: 1; border-top: 1px solid var(--border);
+    }
+    .footer-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 48px; flex-wrap: wrap; padding-bottom: 40px;
+      border-bottom: 1px solid var(--border); margin-bottom: 28px;
+    }
+    .footer-logo-text { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 3px; text-transform: uppercase; }
+    .footer-logo p { font-size: 13px; color: var(--muted); font-weight: 300; line-height: 1.6; margin-top: 12px; max-width: 240px; }
+    .footer-links h4, .footer-contact h4 {
+      font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px;
+      letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px;
+    }
+    .footer-links a { display: block; font-size: 14px; color: var(--white); text-decoration: none; margin-bottom: 10px; transition: color .2s; }
+    .footer-links a:hover { color: var(--steel-lt); }
+    .footer-contact p { font-size: 14px; color: var(--white); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .footer-copy { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+    .footer-steel { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(42,92,170,.6); font-family: 'Barlow Condensed', sans-serif; font-weight: 600; }
+
+    /* ─── WA FLOAT ─── */
+    .wa-float {
+      position: fixed; bottom: 28px; right: 28px; z-index: 200;
+      width: 58px; height: 58px; background: #25d366; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 20px rgba(37,211,102,.4); text-decoration: none;
+      animation: wa-pulse 2.5s infinite; transition: transform .2s;
+    }
+    .wa-float:hover { transform: scale(1.1); animation: none; }
+    .wa-float svg { width: 28px; height: 28px; fill: #fff; }
+    @keyframes wa-pulse {
+      0%,100% { box-shadow: 0 4px 20px rgba(37,211,102,.4); }
+      50%      { box-shadow: 0 4px 36px rgba(37,211,102,.7); }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .gallery-grid { grid-template-columns: repeat(2,1fr); }
+      .g-item.featured { grid-column: span 2; }
+      .stats-strip { grid-template-columns: repeat(2,1fr); }
+      .stat-cell { padding: 16px 20px; border-right: none; border-bottom: 1px solid var(--border); }
+      .lb-nav-prev { left: -44px; }
+      .lb-nav-next { right: -44px; }
+    }
+    @media (max-width: 600px) {
+      .gallery-grid { grid-template-columns: 1fr; }
+      .g-item.featured { grid-column: span 1; }
+      .lb-nav { display: none; }
+      .lb-body { padding: 20px 20px 24px; }
+      .stats-strip { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* hidden state for filtered items */
+    .g-item.hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">TM</div>
+      <div class="nav-logo-text">Torneiro Mecânico<span>Usinagem de Precisão</span></div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Início</a>
+      <a href="servicos.html">Serviços</a>
+      <a href="portfolio.html" class="active">Portfólio</a>
+      <a href="orcamento.html">Orçamento</a>
+      <a href="contato.html" class="nav-cta">Contato</a>
+    </div>
+  </nav>
+
+  <!-- PAGE HERO -->
+  <header class="page-hero">
+    <div class="breadcrumb">
+      <a href="index.html">Início</a>
+      <span>›</span>
+      <span style="color:var(--white)">Portfólio</span>
+    </div>
+    <div class="hero-row">
+      <h1>Galeria de<br/><em>Trabalhos</em></h1>
+      <div class="hero-meta">
+        <div class="hero-count">12 <span>peças</span></div>
+        <p>Amostra dos projetos executados. Cada peça reflete compromisso com precisão dimensional e acabamento técnico de qualidade.</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <div class="filter-tabs">
+      <button class="filter-btn active" data-filter="all">Todos</button>
+      <button class="filter-btn" data-filter="cnc">Torneamento CNC</button>
+      <button class="filter-btn" data-filter="conv">Torneamento Conv.</button>
+      <button class="filter-btn" data-filter="fresamento">Fresamento</button>
+      <button class="filter-btn" data-filter="manutencao">Manutenção</button>
+    </div>
+    <div class="filter-count">Exibindo <span id="visibleCount">12</span> de 12</div>
+  </div>
+
+  <!-- GALLERY -->
+  <section class="gallery-section">
+    <div class="gallery-grid" id="galleryGrid">
+
+      <!-- 01 FEATURED -->
+      <div class="g-item featured" data-cat="cnc" data-index="0"
+           data-title="Eixo Escalonado Ø60" data-sub="Aço 1045 — Torneamento CNC"
+           data-desc="Eixo escalonado produzido em aço SAE 1045 com múltiplos diâmetros, rasgos de chaveta e acabamento retificado nas regiões de assentamento de rolamento."
+           data-mat="Aço 1045" data-tol="± 0,01mm" data-qtd="Série 50 pç">
+        <div class="g-item-bg">
+          <div class="g-item-bg-pattern"></div>
+          <div class="g-item-icon">⚙</div>
+        </div>
+        <div class="g-item-tag">CNC</div>
+        <div class="g-item-overlay"></div>
+        <div class="g-item-zoom">🔍</div>
+        <div class="g-item-info">
+          <div class="g-item-title">Eixo Escalonado Ø60</div>
+          <div class="g-item-sub">Aço 1045 · Torneamento CNC</div>
+          <div class="g-item-spec">± 0,01mm · Série 50 pç</div>
+        </div>
+      </div>
+
+      <!-- 02 -->
+      <div class="g-item" data-cat="conv" data-index="1"
+           data-title="Flange Industrial DN100" data-sub="Aço Inox 304 — Torneamento Convencional"
+           data-desc="Flange de face plana em inox 304, usinada com face perpendicular ao eixo, faceamento de alta planeza e furos de fixação em círculo padrão ANSI."
+           data-mat="Inox 304" data-tol="± 0,02mm" data-qtd="Peça única">
+        <div class="g-item-bg">
+          <div class="g-item-bg-pattern"></div>
+          <div class="g-item-icon">🔩</div>
+        </div>
+        <div class="g-item-tag">Conv.</div>
+        <div class="g-item-overlay"></div>
+        <div class="g-item-zoom">🔍</div>
+        <div class="g-item-info">
+          <div class="g-item-title">Flange Industrial DN100</div>
+          <div class="g-item-sub">Inox 304 · Conv.</div>
+          <div class="g-item-spec">± 0,02mm · Peça única</div>
+        </div>
+      </div>
+
+      <!-- 03 -->
+      <div class="g-item" data-cat="cnc" data-index="2"
+           data-title="Pinhão Helicoidal Z28" data-sub="Aço 4140 — Torneamento CNC"
+           data-desc="Pinhão com dentado helicoidal, pré-usinado no torno CNC e enviado para têmpera superficial. Diâmetro interno com tolerância H7."
+           data-mat="Aço 4140" data-tol="± 0,01mm" data-qtd="Série 10 pç">
+        <div class="g-item-bg">
+          <div class="g-item-bg-pattern"></div>
+          <div class="g-item-icon">⚙</div>
+        </div>
+        <div class="g-item-tag">CNC</div>
+        <div class="g-item-overlay"></div>
+        <div class="g-item-zoom">🔍</div>
+        <div class="g-item-info">
+          <div class="g-item-title">Pinhão Helicoidal Z28</div>
+          <div class="g-item-sub">Aço 4140 · CNC</div>
+          <div class="g-item-spec">± 0,01mm · Série 10 pç</div>
+        </div>
+      </div>
+
+      <!-- 04 -->
+      <div class="g-item" data-cat="fresamento" data-index="3"
+           data-title="Corpo de Bomba Fresado" data-sub="Alumínio 6061 — Fresamento"
+           data-desc="Carcaça de bomba hidráulica usinada em bloco de alumínio 6061-T6. Fresamento de cavidades internas, furos de fixação e faces de vedação."
+           data-mat="Alumínio 6061" data-tol="± 0,03mm" data-qtd="Peça única">
+        <div class="g-item-bg">
+          <div class="g-item-bg-pattern"></div>
+          <div class="g-item-icon">🔧</div>
+        </div>
+        <div class="g-item-tag">Fresamento</div>
+        <div class="g-item-overlay"></div>
+        <div class="g-item-zoom">🔍</div>
+        <div class="g-item-info">
+          <div class="g-item-title">Corpo de Bomba</div>
+          <div class="g-item-sub">Al 6061 · Fresamento</div>
+          <div class="g-item-spec">± 0,03mm · Peça única</div>
+        </div>
+      </div>
+
+      <!-- 05 -->
+      <div class="g-item" data-cat="conv" data-index="4"
+           data-title="Bucha de Bronze Ø80×120" data-sub="Bronze SAE 64 — Torneamento Convencional"
+           data-desc="Mancal liso em bronze SAE 64, com furo interno retificado, ranhura helicoidal de lubrificação e tolerância de ajuste JS7."
+           data-mat="Bronze SAE 64" data-tol="± 0,02mm" data-qtd="Série 5 pç">
+        <div class="g-item-bg">
+          <div class="g-item-bg-pattern"></div>
+          <div class="g-item-icon">🔩</div>
+        </div>
+        <div class="g-item-tag">Conv.</div>
+        <div class="g-item-overlay"></div>
+        <div class="g-item-zoom">🔍</div>
+        <div class="g-item-info">
+          <div class="g-item-title">Bucha de Bronze Ø80</div>
+          <div class="g-item-sub">Bronze SAE 64 · Conv.</div>
+          <div class="g-item-spec">± 0,02mm · 5 pç</div>
+        </div>
+      </div>
+
+      <!-- 06 -->
+      <div class="g-item" data-cat="manutencao" data-index="5"
+           data-title="Recuperação de Fuso Trapezoidal" data-sub="Aço Inox — Manutenção"
+           data-desc="Fuso Tr32×6 com rosca danificada em extensão de 80mm. Recuperação por torneamento até diâmetro comercial inferior e confecção de porca nova."
+           data-mat="Inox 420" data-tol="± 0,05mm" data-qtd="Reparo urgência">
+        <div class="g-item-bg">
+          <div class="g-item-bg-pattern"></div>
+          <div class="g-item-icon">🛠️</div>
+        </div>
+        <div class="g-item-tag">Manutenção</div>
+        <div class="g-item-overlay"></div>
+        <div class="g-item-zoom">🔍</div>
+        <div class="g-item-info">
+          <div class="g-item-title">Fuso Trapezoidal Tr32</div>
+          <div class="g-item-sub">Inox 420 · Reparo</div>
+          <div class="g-item-spec">Urgência 24h</div>
+        </div>
+      </div>
+
+      <!-- 07 FEATURED -->
+      <div class="g-item featured" data-cat="fresamento" data-index="6"
+           data-title="Placa de Fixação CNC" data-sub="Aço 1020 — Fresamento"
+           data-desc="Placa de fixação com múltiplos furos roscados em padrão M8, cavidades de posicionamento e planeza de 0,02mm na face de referência. Projeto sob medida para centro de usinagem."
+           data-mat="Aço 1020" data-tol="± 0,02mm" data-qtd="Peça única">
+        <div class="g-item-bg">
+          <div class="g-item-bg-pattern"></div>
+          <div class="g-item-icon">🔧</div>
+        </div>
+        <div class="g-item-tag">Fresamento</div>
+        <div class="g-item-overlay"></div>
+        <div class="g-item-zoom">🔍</div>
+        <div class="g-item-info">
+          <div class="g-item-title">Placa de Fixação CNC</div>
+          <div class="g-item-sub">Aço 1020 · Fresamento</div>
+          <div class="g-item-spec">Planeza 0,02mm · Peça única</div>
+        </div>
+      </div>
+
+      <!-- 08 -->
+      <div class="g-item" data-cat="cnc" data-index="7"
+           data-title="Anel de Vedação Inox" data-sub="Inox 316 — Torneamento CNC"
+           data-desc="Anel de vedação para conexão de tubulação em inox 316L. Superfície de vedação cônica 60°, rugosidade Ra 0,8 µm, para aplicação em alta pressão."
+           data-mat="Inox 316L" data-tol="± 0,01mm" data-qtd="Série 200 pç">
+        <div class="g-item-bg">
+          <div class="g-item-bg-pattern"></div>
+          <div class="g-item-icon">⚙</div>
+        </div>
+        <div class="g-item-tag">CNC</div>
+        <div class="g-item-overlay"></div>
+        <div class="g-item-zoom">🔍</div>
+        <div class="g-item-info">
+          <div class="g-item-title">Anel Vedação Inox</div>
+          <div class="g-item-sub">Inox 316L · CNC</div>
+          <div class="g-item-spec">Ra 0,8 · Série 200 pç</div>
+        </div>
+      </div>
+
+      <!-- 09 -->
+      <div class="g-item" data-cat="manutencao" data-index="8"
+           data-title="Recuperação de Munhão" data-sub="Aço 4340 — Manutenção"
+           data-desc="Munhão de eixo de máquina agrícola com desgaste de 1,8mm no diâmetro de assentamento. Recomposição por solda e usinagem ao diâmetro original."
+           data-mat="Aço 4340" data-tol="± 0,03mm" data-qtd="Reparo">
+        <div class="g-item-bg">
+          <div class="g-item-bg-pattern"></div>
+          <div class="g-item-icon">🛠️</div>
+        </div>
+        <div class="g-item-tag">Manutenção</div>
+        <div class="g-item-overlay"></div>
+        <div class="g-item-zoom">🔍</div>
+        <div class="g-item-info">
+          <div class="g-item-title">Recuperação de Munhão</div>
+          <div class="g-item-sub">Aço 4340 · Reparo</div>
+          <div class="g-item-spec">Recomposição por solda</div>
+        </div>
+      </div>
+
+      <!-- 10 -->
+      <div class="g-item" data-cat="conv" data-index="9"
+           data-title="Tampa de Redutor Ø200" data-sub="Alumínio — Torneamento Convencional"
+           data-desc="Tampa de redutor agrícola com faceamento de alta planeza, rosca de limpeza e rebaixo para vedação o-ring. Fabricação substituta para peça descontinuada."
+           data-mat="Alumínio fundido" data-tol="± 0,05mm" data-qtd="Peça única">
+        <div class="g-item-bg">
+          <div class="g-item-bg-pattern"></div>
+          <div class="g-item-icon">🔩</div>
+        </div>
+        <div class="g-item-tag">Conv.</div>
+        <div class="g-item-overlay"></div>
+        <div class="g-item-zoom">🔍</div>
+        <div class="g-item-info">
+          <div class="g-item-title">Tampa de Redutor Ø200</div>
+          <div class="g-item-sub">Alumínio · Conv.</div>
+          <div class="g-item-spec">Peça única · Substituição</div>
+        </div>
+      </div>
+
+      <!-- 11 -->
+      <div class="g-item" data-cat="cnc" data-index="10"
+           data-title="Porca de Ajuste M52×2" data-sub="Aço 1045 — Torneamento CNC"
+           data-desc="Porca de ajuste com rosca fina M52×2, faceamentos de referência e furos de encaixe para chave de gancho. Produção em série para montagem de rolamentos."
+           data-mat="Aço 1045" data-tol="± 0,01mm" data-qtd="Série 30 pç">
+        <div class="g-item-bg">
+          <div class="g-item-bg-pattern"></div>
+          <div class="g-item-icon">⚙</div>
+        </div>
+        <div class="g-item-tag">CNC</div>
+        <div class="g-item-overlay"></div>
+        <div class="g-item-zoom">🔍</div>
+        <div class="g-item-info">
+          <div class="g-item-title">Porca de Ajuste M52×2</div>
+          <div class="g-item-sub">Aço 1045 · CNC</div>
+          <div class="g-item-spec">± 0,01mm · Série 30 pç</div>
+        </div>
+      </div>
+
+      <!-- 12 -->
+      <div class="g-item" data-cat="fresamento" data-index="11"
+           data-title="Suporte de Guia Linear" data-sub="Aço 1020 — Fresamento"
+           data-desc="Suporte usinado para fixação de guia linear Hiwin, com furos de precisão H7 e planeza de 0,015mm. Usado em retrofit de torno CNC."
+           data-mat="Aço 1020" data-tol="± 0,02mm" data-qtd="Par (2 pç)">
+        <div class="g-item-bg">
+          <div class="g-item-bg-pattern"></div>
+          <div class="g-item-icon">🔧</div>
+        </div>
+        <div class="g-item-tag">Fresamento</div>
+        <div class="g-item-overlay"></div>
+        <div class="g-item-zoom">🔍</div>
+        <div class="g-item-info">
+          <div class="g-item-title">Suporte Guia Linear</div>
+          <div class="g-item-sub">Aço 1020 · Fresamento</div>
+          <div class="g-item-spec">Planeza 0,015mm · Par</div>
+        </div>
+      </div>
+
+    </div><!-- /gallery-grid -->
+  </section>
+
+  <!-- STATS STRIP -->
+  <div class="stats-strip">
+    <div class="stat-cell">
+      <div class="stat-num">800<span>+</span></div>
+      <div class="stat-label">Peças produzidas</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num">15<span>+</span></div>
+      <div class="stat-label">Anos de experiência</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num">4</div>
+      <div class="stat-label">Tipos de serviço</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num">0,01<span>mm</span></div>
+      <div class="stat-label">Tolerância mínima</div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="cta-inner">
+      <div>
+        <h2 class="cta-title">Sua Peça Pode Ser<br/>o Próximo Projeto.</h2>
+        <p class="cta-sub">Envie o desenho ou foto e receba um orçamento em até 24h.</p>
+      </div>
+      <a href="orcamento.html" class="btn-white">⚙ Solicitar Orçamento</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-logo">
+        <div class="footer-logo-text">Torneiro Mecânico</div>
+        <p>Usinagem de precisão para indústrias, agronegócio e manutenção geral.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Navegação</h4>
+        <a href="index.html">Início</a>
+        <a href="servicos.html">Serviços</a>
+        <a href="portfolio.html">Portfólio</a>
+        <a href="orcamento.html">Orçamento</a>
+        <a href="contato.html">Contato</a>
+      </div>
+      <div class="footer-contact">
+        <h4>Contato</h4>
+        <p>📱 (xx) xxxxx-xxxx</p>
+        <p>📧 contato@torneiroX.com.br</p>
+        <p>📍 Cidade — Estado</p>
+        <p style="margin-top:12px;font-size:12px;color:var(--muted)">Seg–Sex: 07h–18h</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 Torneiro Mecânico. Todos os direitos reservados.</div>
+      <div class="footer-steel">⬡ Usinagem de Precisão</div>
+    </div>
+  </footer>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox">
+    <div class="lb-inner">
+      <div class="lb-visual">
+        <div class="lb-visual-bg"></div>
+        <div class="lb-icon" id="lbIcon">⚙</div>
+      </div>
+      <div class="lb-body">
+        <div class="lb-cat" id="lbCat">CNC</div>
+        <div class="lb-title" id="lbTitle">Título</div>
+        <div class="lb-desc" id="lbDesc">Descrição da peça.</div>
+        <div class="lb-specs">
+          <div class="lb-spec">
+            <div class="lb-spec-label">Material</div>
+            <div class="lb-spec-value" id="lbMat">—</div>
+          </div>
+          <div class="lb-spec">
+            <div class="lb-spec-label">Tolerância</div>
+            <div class="lb-spec-value" id="lbTol">—</div>
+          </div>
+          <div class="lb-spec">
+            <div class="lb-spec-label">Quantidade</div>
+            <div class="lb-spec-value" id="lbQtd">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="lb-close" id="lbClose">✕</div>
+      <div class="lb-nav lb-nav-prev"><div class="lb-nav-btn" id="lbPrev">‹</div></div>
+      <div class="lb-nav lb-nav-next"><div class="lb-nav-btn" id="lbNext">›</div></div>
+    </div>
+  </div>
+
+  <!-- WA FLOAT -->
+  <a href="https://wa.me/55xxxxxxxxxxx" class="wa-float" target="_blank">
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+  </a>
+
+  <script>
+    // ── FILTER ──
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const items      = document.querySelectorAll('.g-item');
+    const countEl    = document.getElementById('visibleCount');
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        let visible = 0;
+        items.forEach(item => {
+          const match = f === 'all' || item.dataset.cat === f;
+          item.classList.toggle('hidden', !match);
+          if (match) visible++;
+        });
+        countEl.textContent = visible;
+      });
+    });
+
+    // ── LIGHTBOX ──
+    const lb       = document.getElementById('lightbox');
+    const lbClose  = document.getElementById('lbClose');
+    const lbPrev   = document.getElementById('lbPrev');
+    const lbNext   = document.getElementById('lbNext');
+
+    const catLabels = { cnc: 'Torneamento CNC', conv: 'Torneamento Convencional', fresamento: 'Fresamento', manutencao: 'Manutenção' };
+    const catIcons  = { cnc: '⚙', conv: '🔩', fresamento: '🔧', manutencao: '🛠️' };
+
+    let currentIndex = 0;
+    let visibleItems = () => [...items].filter(i => !i.classList.contains('hidden'));
+
+    function openLb(item) {
+      const cat = item.dataset.cat;
+      document.getElementById('lbIcon').textContent  = catIcons[cat] || '⚙';
+      document.getElementById('lbCat').textContent   = catLabels[cat] || cat;
+      document.getElementById('lbTitle').textContent = item.dataset.title;
+      document.getElementById('lbDesc').textContent  = item.dataset.desc;
+      document.getElementById('lbMat').textContent   = item.dataset.mat;
+      document.getElementById('lbTol').textContent   = item.dataset.tol;
+      document.getElementById('lbQtd').textContent   = item.dataset.qtd;
+      currentIndex = visibleItems().indexOf(item);
+      lb.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLb() {
+      lb.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function navigate(dir) {
+      const arr = visibleItems();
+      currentIndex = (currentIndex + dir + arr.length) % arr.length;
+      openLb(arr[currentIndex]);
+    }
+
+    items.forEach(item => item.addEventListener('click', () => openLb(item)));
+    lbClose.addEventListener('click', closeLb);
+    lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+    lbPrev.addEventListener('click', () => navigate(-1));
+    lbNext.addEventListener('click', () => navigate(1));
+    document.addEventListener('keydown', e => {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape')      closeLb();
+      if (e.key === 'ArrowLeft')   navigate(-1);
+      if (e.key === 'ArrowRight')  navigate(1);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Orçamento — Torneiro Mecânico</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0d0f12;
+      --bg2:      #13171d;
+      --bg3:      #1a2030;
+      --steel:    #2a5caa;
+      --steel-lt: #3a7bd5;
+      --accent:   #e8a020;
+      --white:    #f0f2f5;
+      --muted:    #7a8494;
+      --border:   rgba(255,255,255,0.07);
+      --grid:     rgba(42,92,170,0.12);
+      --success:  #2ecc71;
+      --error:    #e74c3c;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Barlow', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 0%, black 40%, transparent 100%);
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5vw; height: 68px;
+      background: rgba(13,15,18,0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .nav-logo-icon {
+      width: 38px; height: 38px; background: var(--steel);
+      clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: #fff;
+    }
+    .nav-logo-text {
+      font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+      font-size: 17px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--white); line-height: 1.2;
+    }
+    .nav-logo-text span { display: block; color: var(--steel-lt); font-size: 10px; font-weight: 600; letter-spacing: 4px; }
+    .nav-links { display: flex; align-items: center; gap: 36px; }
+    .nav-links a {
+      font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
+      text-decoration: none; transition: color .2s; position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 1px; background: var(--accent); transform: scaleX(0); transition: transform .25s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--white); }
+    .nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); }
+    .nav-cta {
+      background: var(--steel); color: #fff !important; padding: 9px 22px;
+      border-radius: 2px; font-size: 13px !important; transition: background .2s !important;
+    }
+    .nav-cta:hover { background: var(--steel-lt) !important; }
+    .nav-cta::after { display: none !important; }
+
+    /* PAGE HERO */
+    .page-hero {
+      position: relative; z-index: 1;
+      padding: 140px 5vw 64px;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .page-hero::after {
+      content: '⚙';
+      position: absolute; right: 4vw; top: 50%; transform: translateY(-50%);
+      font-size: 260px; opacity: .033;
+      animation: spin 70s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+    .breadcrumb {
+      font-family: 'Barlow Condensed', sans-serif; font-size: 12px;
+      font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .breadcrumb a { color: var(--muted); text-decoration: none; transition: color .2s; }
+    .breadcrumb a:hover { color: var(--steel-lt); }
+    .breadcrumb span { color: var(--accent); }
+
+    .page-hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(52px, 8vw, 110px);
+      line-height: .92; letter-spacing: 2px; max-width: 700px;
+      animation: fadeUp .7s .1s both;
+    }
+    .page-hero h1 em { font-style: normal; color: transparent; -webkit-text-stroke: 1.5px var(--steel-lt); }
+    .page-hero p {
+      margin-top: 20px; font-size: 16px; font-weight: 300;
+      color: var(--muted); line-height: 1.7; max-width: 520px;
+      animation: fadeUp .7s .25s both;
+    }
+
+    .hero-steps {
+      margin-top: 36px;
+      display: flex; gap: 0; flex-wrap: wrap;
+      animation: fadeUp .7s .4s both;
+    }
+    .hstep {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 24px;
+      border: 1px solid var(--border); border-right: none;
+      background: var(--bg2);
+    }
+    .hstep:last-child { border-right: 1px solid var(--border); }
+    .hstep-n {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--steel); color: #fff;
+      font-family: 'Bebas Neue', sans-serif; font-size: 14px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .hstep-txt {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(20px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* MAIN LAYOUT */
+    .orcamento-wrap {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 48px;
+      padding: 64px 5vw;
+      align-items: start;
+    }
+
+    /* FORM */
+    .form-card { background: var(--bg2); border: 1px solid var(--border); }
+
+    .form-section-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+      color: var(--accent); padding: 24px 32px 0; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .form-section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .form-grid { padding: 0 32px; display: grid; gap: 20px; }
+    .form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .form-divider { height: 1px; background: var(--border); margin: 28px 0; }
+
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .field label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .field label .req { color: var(--accent); margin-left: 3px; }
+
+    .field input, .field select, .field textarea {
+      background: var(--bg3); border: 1px solid var(--border);
+      color: var(--white); font-family: 'Barlow', sans-serif;
+      font-size: 14px; padding: 13px 16px; border-radius: 2px;
+      outline: none; transition: border-color .2s, background .2s; width: 100%;
+    }
+    .field select {
+      appearance: none; cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%237a8494' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px;
+    }
+    .field select option { background: #1a2030; }
+    .field input::placeholder, .field textarea::placeholder { color: rgba(122,132,148,.5); }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--steel-lt); background: #1e2535; }
+    .field input.error, .field select.error, .field textarea.error { border-color: var(--error); }
+    .field textarea { resize: vertical; min-height: 100px; }
+
+    .radio-group { display: flex; flex-wrap: wrap; gap: 10px; }
+    .radio-option { display: none; }
+    .radio-label {
+      display: flex; align-items: center; gap: 8px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--muted); padding: 10px 18px;
+      border: 1px solid var(--border); border-radius: 2px;
+      cursor: pointer; transition: all .2s; user-select: none;
+    }
+    .radio-label:hover { border-color: rgba(42,92,170,.4); color: var(--white); }
+    .radio-option:checked + .radio-label { background: var(--steel); border-color: var(--steel); color: #fff; }
+
+    .toggle-wrap {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px; background: var(--bg3);
+      border: 1px solid var(--border); border-radius: 2px;
+    }
+    .toggle-info { display: flex; flex-direction: column; gap: 3px; }
+    .toggle-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    }
+    .toggle-sub { font-size: 12px; color: var(--muted); font-weight: 300; }
+    .toggle-switch { position: relative; width: 48px; height: 26px; cursor: pointer; }
+    .toggle-switch input { display: none; }
+    .toggle-track {
+      position: absolute; inset: 0; background: var(--border); border-radius: 13px;
+      transition: background .3s; border: 1px solid rgba(255,255,255,.1);
+    }
+    .toggle-thumb {
+      position: absolute; top: 3px; left: 3px;
+      width: 20px; height: 20px; background: var(--muted); border-radius: 50%;
+      transition: transform .3s, background .3s;
+    }
+    .toggle-switch input:checked ~ .toggle-track { background: var(--steel); }
+    .toggle-switch input:checked ~ .toggle-thumb { transform: translateX(22px); background: #fff; }
+
+    .upload-zone {
+      border: 2px dashed rgba(42,92,170,.3); border-radius: 2px;
+      padding: 36px 24px; text-align: center; cursor: pointer;
+      transition: border-color .3s, background .3s; position: relative; background: var(--bg3);
+    }
+    .upload-zone:hover, .upload-zone.drag-over { border-color: var(--steel-lt); background: rgba(42,92,170,.06); }
+    .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .upload-icon { font-size: 36px; margin-bottom: 12px; opacity: .4; }
+    .upload-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 14px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px;
+    }
+    .upload-sub { font-size: 12px; color: var(--muted); font-weight: 300; }
+    .upload-formats { margin-top: 12px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .fmt-chip {
+      font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600;
+      color: var(--steel-lt); background: rgba(42,92,170,.12); padding: 3px 10px; border-radius: 2px;
+    }
+    .upload-files-list { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+    .upload-file-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(42,92,170,.1); border: 1px solid rgba(42,92,170,.2);
+      padding: 8px 14px; border-radius: 2px; font-size: 13px;
+    }
+    .upload-file-remove { cursor: pointer; color: var(--muted); transition: color .2s; font-size: 16px; }
+    .upload-file-remove:hover { color: var(--error); }
+
+    .form-footer { padding: 28px 32px 32px; display: flex; flex-direction: column; gap: 16px; }
+
+    .submit-btn {
+      width: 100%; background: var(--steel); border: none; color: #fff; cursor: pointer;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 15px; letter-spacing: 3px; text-transform: uppercase;
+      padding: 18px 32px; border-radius: 2px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: background .2s, transform .2s;
+    }
+    .submit-btn:hover { background: var(--steel-lt); transform: translateY(-1px); }
+    .submit-btn.loading { pointer-events: none; opacity: .7; }
+
+    .form-disclaimer { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6; }
+
+    .success-msg {
+      display: none; padding: 20px 24px;
+      background: rgba(46,204,113,.08); border: 1px solid rgba(46,204,113,.3);
+      border-radius: 2px; text-align: center;
+    }
+    .success-msg.show { display: block; }
+    .success-icon { font-size: 32px; margin-bottom: 10px; }
+    .success-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 18px; letter-spacing: 1px; text-transform: uppercase;
+      color: var(--success); margin-bottom: 6px;
+    }
+    .success-sub { font-size: 13px; color: var(--muted); }
+
+    /* SIDEBAR */
+    .sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+    .wa-card { background: #075e54; border: 1px solid rgba(37,211,102,.2); padding: 28px 28px 24px; }
+    .wa-card-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+      color: #25d366; margin-bottom: 14px;
+    }
+    .wa-card-title { font-family: 'Bebas Neue', sans-serif; font-size: 32px; line-height: 1; letter-spacing: 1px; margin-bottom: 10px; }
+    .wa-card-desc { font-size: 13px; font-weight: 300; color: rgba(255,255,255,.75); line-height: 1.6; margin-bottom: 20px; }
+    .wa-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+      background: #25d366; color: #fff; text-decoration: none;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 14px; letter-spacing: 2px; text-transform: uppercase;
+      padding: 15px 24px; border-radius: 2px; transition: background .2s, transform .2s;
+    }
+    .wa-btn:hover { background: #20b858; transform: translateY(-2px); }
+    .wa-btn svg { width: 20px; height: 20px; fill: #fff; flex-shrink: 0; }
+    .wa-hint { margin-top: 12px; font-size: 11px; color: rgba(255,255,255,.4); text-align: center; }
+
+    .info-card { background: var(--bg2); border: 1px solid var(--border); padding: 28px; }
+    .info-card-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 13px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 20px;
+    }
+    .info-items { display: flex; flex-direction: column; gap: 16px; }
+    .info-item { display: flex; gap: 14px; align-items: flex-start; }
+    .info-item-icon {
+      width: 36px; height: 36px; flex-shrink: 0;
+      background: rgba(42,92,170,.15); border: 1px solid rgba(42,92,170,.25);
+      border-radius: 2px; display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+    .info-item-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px;
+    }
+    .info-item-desc { font-size: 12px; color: var(--muted); font-weight: 300; line-height: 1.5; }
+
+    .prazo-card { background: var(--bg2); border: 1px solid var(--border); padding: 24px 28px; }
+    .prazo-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 13px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 16px;
+    }
+    .prazo-items { display: flex; flex-direction: column; gap: 12px; }
+    .prazo-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .prazo-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .prazo-item-name { color: var(--muted); font-weight: 300; }
+    .prazo-item-val { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 1px; color: var(--white); }
+    .prazo-item-val.accent { color: var(--accent); }
+
+    /* FOOTER */
+    footer { background: #080a0d; padding: 56px 5vw 32px; position: relative; z-index: 1; border-top: 1px solid var(--border); }
+    .footer-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 48px; flex-wrap: wrap; padding-bottom: 40px;
+      border-bottom: 1px solid var(--border); margin-bottom: 28px;
+    }
+    .footer-logo-text { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 3px; text-transform: uppercase; }
+    .footer-logo p { font-size: 13px; color: var(--muted); font-weight: 300; line-height: 1.6; margin-top: 12px; max-width: 240px; }
+    .footer-links h4, .footer-contact h4 { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+    .footer-links a { display: block; font-size: 14px; color: var(--white); text-decoration: none; margin-bottom: 10px; transition: color .2s; }
+    .footer-links a:hover { color: var(--steel-lt); }
+    .footer-contact p { font-size: 14px; color: var(--white); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .footer-copy { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+    .footer-steel { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(42,92,170,.6); font-family: 'Barlow Condensed', sans-serif; font-weight: 600; }
+
+    /* WA FLOAT */
+    .wa-float {
+      position: fixed; bottom: 28px; right: 28px; z-index: 200;
+      width: 58px; height: 58px; background: #25d366; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 20px rgba(37,211,102,.4); text-decoration: none;
+      animation: wa-pulse 2.5s infinite; transition: transform .2s;
+    }
+    .wa-float:hover { transform: scale(1.1); animation: none; }
+    .wa-float svg { width: 28px; height: 28px; fill: #fff; }
+    @keyframes wa-pulse {
+      0%,100% { box-shadow: 0 4px 20px rgba(37,211,102,.4); }
+      50%      { box-shadow: 0 4px 36px rgba(37,211,102,.7); }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .orcamento-wrap { grid-template-columns: 1fr; }
+      .sidebar { flex-direction: row; flex-wrap: wrap; }
+      .wa-card, .info-card, .prazo-card { flex: 1 1 280px; }
+    }
+    @media (max-width: 600px) {
+      .form-grid.cols-2, .form-grid.cols-3 { grid-template-columns: 1fr; }
+      .hero-steps { flex-direction: column; }
+      .hstep { border-right: 1px solid var(--border); }
+      .form-grid { padding: 0 20px; }
+      .form-section-title { padding: 20px 20px 0; }
+      .form-footer { padding: 20px 20px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">TM</div>
+      <div class="nav-logo-text">Torneiro Mecânico<span>Usinagem de Precisão</span></div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Início</a>
+      <a href="servicos.html">Serviços</a>
+      <a href="portfolio.html">Portfólio</a>
+      <a href="orcamento.html" class="active">Orçamento</a>
+      <a href="contato.html" class="nav-cta">Contato</a>
+    </div>
+  </nav>
+
+  <!-- PAGE HERO -->
+  <header class="page-hero">
+    <div class="breadcrumb">
+      <a href="index.html">Início</a><span>›</span>
+      <span style="color:var(--white)">Orçamento</span>
+    </div>
+    <h1>Solicite seu<br/><em>Orçamento</em></h1>
+    <p>Preencha os dados da peça ou serviço desejado. Respondemos em até 24 horas com prazo e valor.</p>
+    <div class="hero-steps">
+      <div class="hstep"><div class="hstep-n">1</div><div class="hstep-txt">Preencha o formulário</div></div>
+      <div class="hstep"><div class="hstep-n">2</div><div class="hstep-txt">Receba a proposta</div></div>
+      <div class="hstep"><div class="hstep-n">3</div><div class="hstep-txt">Aprove e agende</div></div>
+      <div class="hstep"><div class="hstep-n">4</div><div class="hstep-txt">Peça pronta e entregue</div></div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <div class="orcamento-wrap">
+
+    <!-- FORMULÁRIO -->
+    <div class="form-card" id="formCard">
+
+      <div class="form-section-title">01 — Seus Dados</div>
+      <div class="form-grid cols-2">
+        <div class="field">
+          <label>Nome completo <span class="req">*</span></label>
+          <input type="text" id="nome" placeholder="Ex: João da Silva"/>
+        </div>
+        <div class="field">
+          <label>Empresa (opcional)</label>
+          <input type="text" id="empresa" placeholder="Nome da empresa"/>
+        </div>
+        <div class="field">
+          <label>WhatsApp <span class="req">*</span></label>
+          <input type="tel" id="whatsapp" placeholder="(xx) xxxxx-xxxx"/>
+        </div>
+        <div class="field">
+          <label>E-mail</label>
+          <input type="email" id="email" placeholder="seu@email.com.br"/>
+        </div>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="form-section-title">02 — Dados da Peça / Serviço</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Tipo de serviço <span class="req">*</span></label>
+          <div class="radio-group" id="tipoServico">
+            <input type="radio" name="servico" id="s1" value="CNC" class="radio-option">
+            <label for="s1" class="radio-label">⚙ CNC</label>
+            <input type="radio" name="servico" id="s2" value="Convencional" class="radio-option">
+            <label for="s2" class="radio-label">🔩 Convencional</label>
+            <input type="radio" name="servico" id="s3" value="Fresamento" class="radio-option">
+            <label for="s3" class="radio-label">🔧 Fresamento</label>
+            <input type="radio" name="servico" id="s4" value="Manutenção" class="radio-option">
+            <label for="s4" class="radio-label">🛠️ Manutenção</label>
+            <input type="radio" name="servico" id="s5" value="Outro" class="radio-option">
+            <label for="s5" class="radio-label">💬 Outro</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid cols-3" style="margin-top:20px">
+        <div class="field">
+          <label>Material <span class="req">*</span></label>
+          <select id="material">
+            <option value="" disabled selected>Selecionar...</option>
+            <option>Aço Carbono (1020/1045)</option>
+            <option>Aço 4140 / 4340</option>
+            <option>Aço Inox 304</option>
+            <option>Aço Inox 316</option>
+            <option>Alumínio 6061</option>
+            <option>Bronze / Latão</option>
+            <option>Ferro Fundido</option>
+            <option>Nylon / Plástico Técnico</option>
+            <option>Não sei / A definir</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Quantidade <span class="req">*</span></label>
+          <input type="number" id="quantidade" placeholder="Ex: 10" min="1"/>
+        </div>
+        <div class="field">
+          <label>Tolerância exigida</label>
+          <select id="tolerancia">
+            <option value="" disabled selected>Selecionar...</option>
+            <option>± 0,01 mm — Alta precisão</option>
+            <option>± 0,05 mm — Precisão normal</option>
+            <option>± 0,1 mm — Uso geral</option>
+            <option>Não sei / Padrão</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid cols-2" style="margin-top:20px">
+        <div class="field">
+          <label>Dimensão aproximada</label>
+          <input type="text" id="dimensao" placeholder="Ex: Ø60 × 200mm"/>
+        </div>
+        <div class="field">
+          <label>Prazo desejado</label>
+          <select id="prazo">
+            <option value="" disabled selected>Selecionar...</option>
+            <option>Urgente (até 48h)</option>
+            <option>1 semana</option>
+            <option>2 semanas</option>
+            <option>Sem prazo definido</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-top:20px">
+        <div class="field">
+          <label>Descrição da peça / serviço <span class="req">*</span></label>
+          <textarea id="descricao" rows="4" placeholder="Descreva a peça, o problema ou o serviço necessário. Quanto mais detalhes, mais preciso será o orçamento."></textarea>
+        </div>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="form-grid" style="padding-bottom:4px">
+        <div class="toggle-wrap">
+          <div class="toggle-info">
+            <div class="toggle-title">⚡ Atendimento Urgente</div>
+            <div class="toggle-sub">Prazo de até 48h — sujeito à disponibilidade</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="urgencia">
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="form-section-title">03 — Anexar Arquivos</div>
+      <div class="form-grid" style="padding-bottom:8px">
+        <div class="field">
+          <label>Desenho técnico / foto da peça (opcional)</label>
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="fileInput" multiple accept=".pdf,.dwg,.dxf,.jpg,.jpeg,.png,.step,.iges">
+            <div class="upload-icon">📎</div>
+            <div class="upload-title">Arraste arquivos aqui</div>
+            <div class="upload-sub">ou clique para selecionar</div>
+            <div class="upload-formats">
+              <span class="fmt-chip">PDF</span>
+              <span class="fmt-chip">DWG</span>
+              <span class="fmt-chip">DXF</span>
+              <span class="fmt-chip">STEP</span>
+              <span class="fmt-chip">JPG/PNG</span>
+            </div>
+          </div>
+          <div class="upload-files-list" id="filesList"></div>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <div class="success-msg" id="successMsg">
+          <div class="success-icon">✅</div>
+          <div class="success-title">Orçamento Enviado!</div>
+          <div class="success-sub">Recebemos sua solicitação. Entraremos em contato em até 24 horas pelo WhatsApp ou e-mail informado.</div>
+        </div>
+        <button class="submit-btn" id="submitBtn" type="button">
+          <span id="btnText">⚙ Enviar Solicitação de Orçamento</span>
+        </button>
+        <p class="form-disclaimer">Seus dados são usados apenas para responder seu orçamento. Não enviamos spam.</p>
+      </div>
+
+    </div><!-- /form-card -->
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <div class="wa-card">
+        <div class="wa-card-tag">⚡ Resposta rápida</div>
+        <div class="wa-card-title">Prefere pelo WhatsApp?</div>
+        <div class="wa-card-desc">Mande uma mensagem direta com foto ou descrição da peça. Respondemos o mais rápido possível.</div>
+        <a href="https://wa.me/55xxxxxxxxxxx?text=Olá!%20Gostaria%20de%20solicitar%20um%20orçamento." class="wa-btn" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          Chamar no WhatsApp
+        </a>
+        <div class="wa-hint">Seg–Sex: 07h–18h · Atendimento prioritário</div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-card-title">— Por que pedir aqui</div>
+        <div class="info-items">
+          <div class="info-item">
+            <div class="info-item-icon">⏱️</div>
+            <div>
+              <div class="info-item-title">Resposta em 24h</div>
+              <div class="info-item-desc">Toda solicitação recebida em dia útil é respondida no prazo.</div>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-item-icon">💰</div>
+            <div>
+              <div class="info-item-title">Orçamento gratuito</div>
+              <div class="info-item-desc">Sem compromisso. Avalie e decida com calma.</div>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-item-icon">📐</div>
+            <div>
+              <div class="info-item-title">Análise técnica</div>
+              <div class="info-item-desc">Verificamos viabilidade e sugerimos melhorias quando necessário.</div>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-item-icon">🔒</div>
+            <div>
+              <div class="info-item-title">Sigilo garantido</div>
+              <div class="info-item-desc">Seus desenhos e projetos são tratados com total confidencialidade.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prazo-card">
+        <div class="prazo-title">— Prazos médios de entrega</div>
+        <div class="prazo-items">
+          <div class="prazo-item"><span class="prazo-item-name">Peça única simples</span><span class="prazo-item-val">1–3 dias</span></div>
+          <div class="prazo-item"><span class="prazo-item-name">Peça única complexa</span><span class="prazo-item-val">3–7 dias</span></div>
+          <div class="prazo-item"><span class="prazo-item-name">Série (até 50 pç)</span><span class="prazo-item-val">5–15 dias</span></div>
+          <div class="prazo-item"><span class="prazo-item-name">Reparo / Manutenção</span><span class="prazo-item-val">24–48h</span></div>
+          <div class="prazo-item"><span class="prazo-item-name">Urgência</span><span class="prazo-item-val accent">Sob consulta</span></div>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-logo">
+        <div class="footer-logo-text">Torneiro Mecânico</div>
+        <p>Usinagem de precisão para indústrias, agronegócio e manutenção geral.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Navegação</h4>
+        <a href="index.html">Início</a>
+        <a href="servicos.html">Serviços</a>
+        <a href="portfolio.html">Portfólio</a>
+        <a href="orcamento.html">Orçamento</a>
+        <a href="contato.html">Contato</a>
+      </div>
+      <div class="footer-contact">
+        <h4>Contato</h4>
+        <p>📱 (xx) xxxxx-xxxx</p>
+        <p>📧 contato@torneiroX.com.br</p>
+        <p>📍 Cidade — Estado</p>
+        <p style="margin-top:12px;font-size:12px;color:var(--muted)">Seg–Sex: 07h–18h</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 Torneiro Mecânico. Todos os direitos reservados.</div>
+      <div class="footer-steel">⬡ Usinagem de Precisão</div>
+    </div>
+  </footer>
+
+  <!-- WA FLOAT -->
+  <a href="https://wa.me/55xxxxxxxxxxx" class="wa-float" target="_blank">
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+  </a>
+
+  <script>
+    // UPLOAD
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput  = document.getElementById('fileInput');
+    const filesList  = document.getElementById('filesList');
+    let selectedFiles = [];
+
+    uploadZone.addEventListener('dragover',  e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+    uploadZone.addEventListener('drop', e => {
+      e.preventDefault(); uploadZone.classList.remove('drag-over');
+      addFiles([...e.dataTransfer.files]);
+    });
+    fileInput.addEventListener('change', () => addFiles([...fileInput.files]));
+
+    function addFiles(files) {
+      files.forEach(f => { if (!selectedFiles.find(x => x.name === f.name)) selectedFiles.push(f); });
+      renderFiles();
+    }
+    function removeFile(name) {
+      selectedFiles = selectedFiles.filter(f => f.name !== name);
+      renderFiles();
+    }
+    function renderFiles() {
+      filesList.innerHTML = '';
+      selectedFiles.forEach(f => {
+        const item = document.createElement('div');
+        item.className = 'upload-file-item';
+        item.innerHTML = `<span>📄 ${f.name} <span style="color:var(--muted);font-size:11px">(${(f.size/1024).toFixed(0)} KB)</span></span>
+          <span class="upload-file-remove" onclick="removeFile('${f.name}')">✕</span>`;
+        filesList.appendChild(item);
+      });
+    }
+
+    // MASK WHATSAPP
+    document.getElementById('whatsapp').addEventListener('input', function() {
+      let v = this.value.replace(/\D/g,'');
+      v = v.replace(/^(\d{2})(\d)/,'($1) $2');
+      v = v.replace(/(\d{5})(\d)/,'$1-$2');
+      this.value = v;
+    });
+
+    // VALIDATION
+    function validateForm() {
+      let valid = true;
+      ['nome','whatsapp','material','quantidade','descricao'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el.value.trim()) {
+          el.classList.add('error');
+          el.addEventListener('input', () => el.classList.remove('error'), { once: true });
+          valid = false;
+        }
+      });
+      if (!document.querySelector('input[name="servico"]:checked')) {
+        document.getElementById('tipoServico').style.outline = '1px solid var(--error)';
+        valid = false;
+      }
+      return valid;
+    }
+
+    // SUBMIT
+    document.getElementById('submitBtn').addEventListener('click', function() {
+      if (!validateForm()) return;
+
+      const nome    = document.getElementById('nome').value;
+      const empresa = document.getElementById('empresa').value;
+      const fone    = document.getElementById('whatsapp').value;
+      const email   = document.getElementById('email').value;
+      const servico = document.querySelector('input[name="servico"]:checked')?.value || '';
+      const mat     = document.getElementById('material').value;
+      const qtd     = document.getElementById('quantidade').value;
+      const tol     = document.getElementById('tolerancia').value;
+      const dim     = document.getElementById('dimensao').value;
+      const prazo   = document.getElementById('prazo').value;
+      const desc    = document.getElementById('descricao').value;
+      const urgente = document.getElementById('urgencia').checked;
+
+      const msg = encodeURIComponent(
+        `*📋 SOLICITAÇÃO DE ORÇAMENTO*\n\n` +
+        `👤 *Nome:* ${nome}` + (empresa ? `\n🏭 *Empresa:* ${empresa}` : '') + `\n` +
+        `📱 *WhatsApp:* ${fone}` + (email ? `\n📧 *E-mail:* ${email}` : '') + `\n\n` +
+        `⚙️ *Serviço:* ${servico}\n` +
+        `🔩 *Material:* ${mat}\n` +
+        `🔢 *Quantidade:* ${qtd} pç\n` +
+        (tol   ? `📐 *Tolerância:* ${tol}\n` : '') +
+        (dim   ? `📏 *Dimensão:* ${dim}\n` : '') +
+        (prazo ? `⏱️ *Prazo:* ${prazo}\n` : '') +
+        (urgente ? `⚡ *URGENTE: Sim*\n` : '') +
+        `\n💬 *Descrição:*\n${desc}`
+      );
+
+      const btn = document.getElementById('submitBtn');
+      btn.classList.add('loading');
+      document.getElementById('btnText').textContent = '⏳ Enviando...';
+
+      setTimeout(() => {
+        btn.style.display = 'none';
+        document.getElementById('successMsg').classList.add('show');
+        window.open(`https://wa.me/55xxxxxxxxxxx?text=${msg}`, '_blank');
+      }, 1200);
+    });
+  </script>
+</body>
+</html>

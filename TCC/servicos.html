@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Serviços — Torneiro Mecânico</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0f12;
+      --bg2:       #13171d;
+      --bg3:       #1a2030;
+      --steel:     #2a5caa;
+      --steel-lt:  #3a7bd5;
+      --accent:    #e8a020;
+      --white:     #f0f2f5;
+      --muted:     #7a8494;
+      --border:    rgba(255,255,255,0.07);
+      --grid:      rgba(42,92,170,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Barlow', sans-serif;
+      font-weight: 400;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 0%, black 40%, transparent 100%);
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5vw; height: 68px;
+      background: rgba(13,15,18,0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .nav-logo-icon {
+      width: 38px; height: 38px; background: var(--steel);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: #fff; letter-spacing: 1px;
+    }
+    .nav-logo-text {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 17px; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--white); line-height: 1.2;
+    }
+    .nav-logo-text span { display: block; color: var(--steel-lt); font-size: 10px; font-weight: 600; letter-spacing: 4px; }
+    .nav-links { display: flex; align-items: center; gap: 36px; }
+    .nav-links a {
+      font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
+      text-decoration: none; transition: color .2s; position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 1px; background: var(--accent); transform: scaleX(0); transition: transform .25s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--white); }
+    .nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); }
+    .nav-cta {
+      background: var(--steel); color: #fff !important;
+      padding: 9px 22px; border-radius: 2px; font-size: 13px !important;
+      transition: background .2s !important;
+    }
+    .nav-cta:hover { background: var(--steel-lt) !important; }
+    .nav-cta::after { display: none !important; }
+
+    /* ─── PAGE HERO ─── */
+    .page-hero {
+      position: relative; z-index: 1;
+      padding: 140px 5vw 80px;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .page-hero::after {
+      content: '⚙';
+      position: absolute; right: 5vw; top: 50%; transform: translateY(-50%);
+      font-size: 280px; opacity: .035;
+      animation: spin 70s linear infinite;
+    }
+    @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+    .breadcrumb {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .breadcrumb a { color: var(--muted); text-decoration: none; transition: color .2s; }
+    .breadcrumb a:hover { color: var(--steel-lt); }
+    .breadcrumb span { color: var(--accent); }
+
+    .page-hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(52px, 8vw, 110px);
+      line-height: .92; letter-spacing: 2px;
+      max-width: 700px;
+      animation: fadeUp .7s .1s both;
+    }
+    .page-hero h1 em {
+      font-style: normal; color: transparent;
+      -webkit-text-stroke: 1.5px var(--steel-lt);
+    }
+    .page-hero p {
+      margin-top: 24px;
+      font-size: 16px; font-weight: 300; color: var(--muted); line-height: 1.7;
+      max-width: 520px;
+      animation: fadeUp .7s .25s both;
+    }
+
+    /* material chips */
+    .material-chips {
+      margin-top: 36px;
+      display: flex; flex-wrap: wrap; gap: 10px;
+      animation: fadeUp .7s .4s both;
+    }
+    .chip {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+      padding: 8px 18px; border-radius: 2px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: flex; align-items: center; gap: 8px;
+      transition: border-color .2s, color .2s;
+    }
+    .chip:hover { border-color: var(--steel); color: var(--white); }
+    .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--steel); }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(20px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* ─── SERVIÇOS LAYOUT ─── */
+    .services-wrap {
+      position: relative; z-index: 1;
+    }
+
+    /* SERVICE BLOCK — alternating layout */
+    .service-block {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 480px;
+      border-bottom: 1px solid var(--border);
+    }
+    .service-block:nth-child(even) .service-content { order: 2; }
+    .service-block:nth-child(even) .service-visual  { order: 1; }
+
+    .service-content {
+      padding: 72px 5vw 72px 5vw;
+      display: flex; flex-direction: column; justify-content: center;
+      border-right: 1px solid var(--border);
+    }
+    .service-block:nth-child(even) .service-content {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+
+    .svc-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px; letter-spacing: 6px; color: var(--steel-lt);
+      margin-bottom: 12px;
+    }
+    .svc-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(36px, 4vw, 56px); line-height: 1; letter-spacing: 1px;
+      margin-bottom: 20px;
+    }
+    .svc-title em {
+      font-style: normal; color: transparent;
+      -webkit-text-stroke: 1px var(--steel-lt);
+    }
+    .svc-desc {
+      font-size: 15px; font-weight: 300; color: var(--muted);
+      line-height: 1.75; max-width: 420px;
+      margin-bottom: 32px;
+    }
+
+    .svc-specs {
+      display: flex; flex-direction: column; gap: 14px;
+      margin-bottom: 36px;
+    }
+    .svc-spec-item {
+      display: flex; align-items: center; gap: 14px;
+      font-size: 14px; color: var(--muted);
+    }
+    .svc-spec-item strong {
+      color: var(--white); font-weight: 600; min-width: 140px;
+    }
+    .svc-spec-bar {
+      flex: 1; height: 2px;
+      background: var(--border);
+      position: relative; overflow: hidden;
+      border-radius: 2px;
+    }
+    .svc-spec-bar-fill {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      background: linear-gradient(to right, var(--steel), var(--steel-lt));
+      border-radius: 2px;
+    }
+
+    .svc-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+    .svc-tag {
+      font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--steel-lt);
+      background: rgba(42,92,170,0.12);
+      border: 1px solid rgba(42,92,170,0.25);
+      padding: 5px 12px; border-radius: 2px;
+    }
+
+    .svc-cta {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: transparent;
+      border: 1px solid var(--steel);
+      color: var(--white);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+      padding: 13px 28px; border-radius: 2px; text-decoration: none;
+      transition: background .2s, transform .2s;
+      align-self: flex-start;
+    }
+    .svc-cta:hover { background: var(--steel); transform: translateY(-2px); }
+
+    /* SERVICE VISUAL */
+    .service-visual {
+      position: relative; overflow: hidden;
+      background: var(--bg2);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .service-visual::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .svc-visual-icon {
+      font-size: 120px; opacity: .12;
+      position: relative; z-index: 1;
+      animation: spin 30s linear infinite;
+      user-select: none;
+    }
+    .service-block:nth-child(even) .svc-visual-icon {
+      animation-direction: reverse;
+    }
+
+    .svc-badge {
+      position: absolute; bottom: 28px; left: 28px; z-index: 2;
+      background: rgba(13,15,18,.85);
+      border: 1px solid var(--border);
+      padding: 16px 22px;
+      backdrop-filter: blur(8px);
+    }
+    .svc-badge-label {
+      font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--muted); font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600; margin-bottom: 4px;
+    }
+    .svc-badge-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px; line-height: 1; color: var(--accent);
+    }
+
+    .svc-accent-tag {
+      position: absolute; top: 24px; right: 24px; z-index: 2;
+      width: 8px; height: 8px;
+      background: var(--steel); border-radius: 50%;
+      box-shadow: 0 0 12px var(--steel);
+    }
+
+    /* cross-hair decoration */
+    .crosshair {
+      position: absolute; z-index: 2;
+      width: 60px; height: 60px;
+      border: 1px solid rgba(42,92,170,.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .crosshair::before, .crosshair::after {
+      content: '';
+      position: absolute;
+      background: rgba(42,92,170,.4);
+    }
+    .crosshair::before { width: 1px; height: 80px; }
+    .crosshair::after  { width: 80px; height: 1px; }
+    .crosshair-inner {
+      width: 8px; height: 8px;
+      background: var(--steel-lt); border-radius: 50%;
+      position: absolute; z-index: 1;
+    }
+
+    /* ─── MATERIAIS ─── */
+    .materials-section {
+      position: relative; z-index: 1;
+      background: var(--bg2);
+      padding: 80px 5vw;
+      border-bottom: 1px solid var(--border);
+    }
+    .mat-header { margin-bottom: 48px; }
+    .mat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 2px;
+    }
+    .mat-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 32px 24px;
+      text-align: center;
+      transition: border-color .3s, background .3s;
+      cursor: default;
+    }
+    .mat-card:hover { border-color: rgba(42,92,170,.4); background: #1e2535; }
+    .mat-icon { font-size: 32px; margin-bottom: 14px; }
+    .mat-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 15px; letter-spacing: 1px; text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .mat-desc { font-size: 12px; font-weight: 300; color: var(--muted); line-height: 1.5; }
+
+    /* ─── PROCESSO ─── */
+    .process-section {
+      position: relative; z-index: 1;
+      background: var(--bg);
+      padding: 80px 5vw;
+    }
+    .process-header { margin-bottom: 56px; }
+    .process-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0;
+      position: relative;
+    }
+    .process-steps::before {
+      content: '';
+      position: absolute;
+      top: 28px; left: 10%; right: 10%;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--steel) 20%, var(--steel) 80%, transparent);
+      z-index: 0;
+    }
+    .process-step {
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; padding: 0 16px;
+      position: relative; z-index: 1;
+    }
+    .step-circle {
+      width: 56px; height: 56px;
+      border: 2px solid var(--steel);
+      border-radius: 50%;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px; color: var(--steel-lt);
+      margin-bottom: 20px;
+      transition: background .3s, color .3s;
+    }
+    .process-step:hover .step-circle {
+      background: var(--steel); color: #fff;
+    }
+    .step-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 14px; letter-spacing: 1.5px; text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .step-desc {
+      font-size: 12px; font-weight: 300; color: var(--muted); line-height: 1.6;
+    }
+
+    /* ─── CTA ─── */
+    .cta-section {
+      background: var(--steel);
+      padding: 80px 5vw;
+      position: relative; overflow: hidden; z-index: 1;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,0,0,.2) 0%, transparent 60%);
+    }
+    .cta-section::after {
+      content: '⚙';
+      position: absolute; right: 5vw; top: 50%; transform: translateY(-50%);
+      font-size: 220px; opacity: .06;
+      animation: spin 50s linear infinite;
+    }
+    .cta-inner {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 40px; flex-wrap: wrap;
+    }
+    .cta-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(32px, 4.5vw, 58px);
+      line-height: 1; letter-spacing: 1px;
+    }
+    .cta-sub { margin-top: 10px; font-size: 15px; font-weight: 300; color: rgba(255,255,255,.8); }
+    .btn-white {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: #fff; color: var(--steel);
+      text-decoration: none;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 14px; letter-spacing: 2px; text-transform: uppercase;
+      padding: 17px 36px; border-radius: 2px;
+      transition: transform .2s, background .2s; white-space: nowrap;
+    }
+    .btn-white:hover { transform: translateY(-2px); background: #f0f4ff; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: #080a0d;
+      padding: 56px 5vw 32px;
+      position: relative; z-index: 1;
+      border-top: 1px solid var(--border);
+    }
+    .footer-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 48px; flex-wrap: wrap;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .footer-logo-text {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 20px; letter-spacing: 3px; text-transform: uppercase;
+    }
+    .footer-logo p { font-size: 13px; color: var(--muted); font-weight: 300; line-height: 1.6; margin-top: 12px; max-width: 240px; }
+    .footer-links h4, .footer-contact h4 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 16px;
+    }
+    .footer-links a {
+      display: block; font-size: 14px; color: var(--white);
+      text-decoration: none; margin-bottom: 10px; transition: color .2s;
+    }
+    .footer-links a:hover { color: var(--steel-lt); }
+    .footer-contact p { font-size: 14px; color: var(--white); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .footer-copy { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+    .footer-steel {
+      font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+      color: rgba(42,92,170,.6); font-family: 'Barlow Condensed', sans-serif; font-weight: 600;
+    }
+
+    /* ─── WHATSAPP FLOAT ─── */
+    .wa-float {
+      position: fixed; bottom: 28px; right: 28px; z-index: 200;
+      width: 58px; height: 58px;
+      background: #25d366; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 20px rgba(37,211,102,.4);
+      text-decoration: none;
+      animation: wa-pulse 2.5s infinite;
+      transition: transform .2s;
+    }
+    .wa-float:hover { transform: scale(1.1); animation: none; }
+    .wa-float svg { width: 28px; height: 28px; fill: #fff; }
+    @keyframes wa-pulse {
+      0%,100% { box-shadow: 0 4px 20px rgba(37,211,102,.4); }
+      50%      { box-shadow: 0 4px 36px rgba(37,211,102,.7); }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .service-block { grid-template-columns: 1fr; }
+      .service-visual { min-height: 240px; }
+      .service-block:nth-child(even) .service-content,
+      .service-block:nth-child(even) .service-visual { order: unset; }
+      .service-content, .service-block:nth-child(even) .service-content { border: none; border-bottom: 1px solid var(--border); }
+      .process-steps { grid-template-columns: 1fr 1fr; gap: 32px; }
+      .process-steps::before { display: none; }
+    }
+    @media (max-width: 600px) {
+      .process-steps { grid-template-columns: 1fr; }
+      .mat-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* section-tag / section-title shared */
+    .section-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; font-weight: 600; letter-spacing: 4px;
+      color: var(--accent); text-transform: uppercase; margin-bottom: 14px;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(36px, 4.5vw, 58px); line-height: 1; letter-spacing: 1px;
+    }
+    .section-sub {
+      margin-top: 12px; font-size: 15px; font-weight: 300;
+      color: var(--muted); line-height: 1.7; max-width: 480px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">TM</div>
+      <div class="nav-logo-text">Torneiro Mecânico<span>Usinagem de Precisão</span></div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Início</a>
+      <a href="servicos.html" class="active">Serviços</a>
+      <a href="portfolio.html">Portfólio</a>
+      <a href="orcamento.html">Orçamento</a>
+      <a href="contato.html" class="nav-cta">Contato</a>
+    </div>
+  </nav>
+
+  <!-- PAGE HERO -->
+  <header class="page-hero">
+    <div class="breadcrumb">
+      <a href="index.html">Início</a>
+      <span>›</span>
+      <span style="color:var(--white)">Serviços</span>
+    </div>
+    <h1>Serviços de<br/><em>Usinagem</em></h1>
+    <p>Oferecemos soluções completas em usinagem mecânica — do projeto à entrega — com precisão, agilidade e compromisso com a qualidade.</p>
+
+    <div class="material-chips">
+      <div class="chip"><div class="chip-dot"></div> Aço Carbono</div>
+      <div class="chip"><div class="chip-dot"></div> Aço Inox</div>
+      <div class="chip"><div class="chip-dot"></div> Alumínio</div>
+      <div class="chip"><div class="chip-dot"></div> Bronze</div>
+      <div class="chip"><div class="chip-dot"></div> Latão</div>
+      <div class="chip"><div class="chip-dot"></div> Nylon / Plástico Técnico</div>
+      <div class="chip"><div class="chip-dot"></div> Ferro Fundido</div>
+    </div>
+  </header>
+
+  <!-- SERVIÇOS -->
+  <div class="services-wrap">
+
+    <!-- 01 TORNEAMENTO CNC -->
+    <div class="service-block">
+      <div class="service-content">
+        <div class="svc-num">— 01 / 04</div>
+        <h2 class="svc-title">Torneamento<br/><em>CNC</em></h2>
+        <p class="svc-desc">
+          Usinagem controlada por computador com alta repetibilidade dimensional. Ideal para produção em série, peças de geometria complexa e controle rigoroso de tolerâncias. Operamos tornos CNC de 2 e 3 eixos com controle Fanuc.
+        </p>
+
+        <div class="svc-specs">
+          <div class="svc-spec-item">
+            <strong>Tolerância</strong>
+            <div class="svc-spec-bar"><div class="svc-spec-bar-fill" style="width:95%"></div></div>
+            <span>± 0,01 mm</span>
+          </div>
+          <div class="svc-spec-item">
+            <strong>Diâmetro máx.</strong>
+            <div class="svc-spec-bar"><div class="svc-spec-bar-fill" style="width:75%"></div></div>
+            <span>Ø 300 mm</span>
+          </div>
+          <div class="svc-spec-item">
+            <strong>Comprimento máx.</strong>
+            <div class="svc-spec-bar"><div class="svc-spec-bar-fill" style="width:80%"></div></div>
+            <span>1.000 mm</span>
+          </div>
+        </div>
+
+        <div class="svc-tags">
+          <span class="svc-tag">Produção em Série</span>
+          <span class="svc-tag">Alta Precisão</span>
+          <span class="svc-tag">Repetibilidade</span>
+          <span class="svc-tag">Geometria Complexa</span>
+        </div>
+
+        <a href="orcamento.html" class="svc-cta">⚙ Solicitar Orçamento</a>
+      </div>
+
+      <div class="service-visual">
+        <div class="svc-visual-icon">⚙</div>
+        <div class="crosshair" style="top:30%; right:20%">
+          <div class="crosshair-inner"></div>
+        </div>
+        <div class="svc-badge">
+          <div class="svc-badge-label">Tolerância mínima</div>
+          <div class="svc-badge-value">0,01mm</div>
+        </div>
+        <div class="svc-accent-tag"></div>
+      </div>
+    </div>
+
+    <!-- 02 TORNEAMENTO CONVENCIONAL -->
+    <div class="service-block">
+      <div class="service-content">
+        <div class="svc-num">— 02 / 04</div>
+        <h2 class="svc-title">Torneamento<br/><em>Convencional</em></h2>
+        <p class="svc-desc">
+          Execução de peças únicas, reparos de emergência e fabricação de peças fora de catálogo. O torno paralelo convencional oferece flexibilidade máxima para trabalhos especiais, retrofits e manutenção de máquinas antigas.
+        </p>
+
+        <div class="svc-specs">
+          <div class="svc-spec-item">
+            <strong>Tolerância</strong>
+            <div class="svc-spec-bar"><div class="svc-spec-bar-fill" style="width:80%"></div></div>
+            <span>± 0,05 mm</span>
+          </div>
+          <div class="svc-spec-item">
+            <strong>Diâmetro máx.</strong>
+            <div class="svc-spec-bar"><div class="svc-spec-bar-fill" style="width:90%"></div></div>
+            <span>Ø 500 mm</span>
+          </div>
+          <div class="svc-spec-item">
+            <strong>Comprimento máx.</strong>
+            <div class="svc-spec-bar"><div class="svc-spec-bar-fill" style="width:95%"></div></div>
+            <span>2.000 mm</span>
+          </div>
+        </div>
+
+        <div class="svc-tags">
+          <span class="svc-tag">Peça Única</span>
+          <span class="svc-tag">Reparo / Retrofit</span>
+          <span class="svc-tag">Emergência</span>
+          <span class="svc-tag">Fora de Catálogo</span>
+        </div>
+
+        <a href="orcamento.html" class="svc-cta">⚙ Solicitar Orçamento</a>
+      </div>
+
+      <div class="service-visual">
+        <div class="svc-visual-icon">🔩</div>
+        <div class="crosshair" style="bottom:35%; left:22%">
+          <div class="crosshair-inner"></div>
+        </div>
+        <div class="svc-badge">
+          <div class="svc-badge-label">Peças sob medida</div>
+          <div class="svc-badge-value">100%</div>
+        </div>
+        <div class="svc-accent-tag"></div>
+      </div>
+    </div>
+
+    <!-- 03 FRESAMENTO -->
+    <div class="service-block">
+      <div class="service-content">
+        <div class="svc-num">— 03 / 04</div>
+        <h2 class="svc-title">Fresamento e<br/><em>Perfilamento</em></h2>
+        <p class="svc-desc">
+          Geração de perfis externos e internos, rebaixos, rasgos de chaveta, faces planas e superfícies anguladas com fresadoras vertical e horizontal. Essencial para peças que exigem planeidade e paralelismo de alta precisão.
+        </p>
+
+        <div class="svc-specs">
+          <div class="svc-spec-item">
+            <strong>Tolerância</strong>
+            <div class="svc-spec-bar"><div class="svc-spec-bar-fill" style="width:85%"></div></div>
+            <span>± 0,02 mm</span>
+          </div>
+          <div class="svc-spec-item">
+            <strong>Mesa de trabalho</strong>
+            <div class="svc-spec-bar"><div class="svc-spec-bar-fill" style="width:70%"></div></div>
+            <span>800 × 400 mm</span>
+          </div>
+          <div class="svc-spec-item">
+            <strong>Curso vertical</strong>
+            <div class="svc-spec-bar"><div class="svc-spec-bar-fill" style="width:60%"></div></div>
+            <span>400 mm</span>
+          </div>
+        </div>
+
+        <div class="svc-tags">
+          <span class="svc-tag">Perfis / Rebaixos</span>
+          <span class="svc-tag">Rasgos de Chaveta</span>
+          <span class="svc-tag">Planeidade</span>
+          <span class="svc-tag">Faces Anguladas</span>
+        </div>
+
+        <a href="orcamento.html" class="svc-cta">⚙ Solicitar Orçamento</a>
+      </div>
+
+      <div class="service-visual">
+        <div class="svc-visual-icon">🔧</div>
+        <div class="crosshair" style="top:25%; left:30%">
+          <div class="crosshair-inner"></div>
+        </div>
+        <div class="svc-badge">
+          <div class="svc-badge-label">Mesa de trabalho</div>
+          <div class="svc-badge-value">800×400</div>
+        </div>
+        <div class="svc-accent-tag"></div>
+      </div>
+    </div>
+
+    <!-- 04 AJUSTE E MANUTENÇÃO -->
+    <div class="service-block">
+      <div class="service-content">
+        <div class="svc-num">— 04 / 04</div>
+        <h2 class="svc-title">Ajuste e<br/><em>Manutenção</em></h2>
+        <p class="svc-desc">
+          Recuperação e reparo de peças desgastadas, roscas danificadas, furos fora de medida e superfícies de assentamento. Reduzimos custos evitando a substituição completa de componentes através da usinagem de recuperação.
+        </p>
+
+        <div class="svc-specs">
+          <div class="svc-spec-item">
+            <strong>Tempo médio</strong>
+            <div class="svc-spec-bar"><div class="svc-spec-bar-fill" style="width:88%"></div></div>
+            <span>24 – 48h</span>
+          </div>
+          <div class="svc-spec-item">
+            <strong>Economia vs. troca</strong>
+            <div class="svc-spec-bar"><div class="svc-spec-bar-fill" style="width:70%"></div></div>
+            <span>até 70%</span>
+          </div>
+          <div class="svc-spec-item">
+            <strong>Atendimento urgência</strong>
+            <div class="svc-spec-bar"><div class="svc-spec-bar-fill" style="width:100%"></div></div>
+            <span>Disponível</span>
+          </div>
+        </div>
+
+        <div class="svc-tags">
+          <span class="svc-tag">Recuperação</span>
+          <span class="svc-tag">Roscas</span>
+          <span class="svc-tag">Furos</span>
+          <span class="svc-tag">Urgência</span>
+        </div>
+
+        <a href="orcamento.html" class="svc-cta">⚙ Solicitar Orçamento</a>
+      </div>
+
+      <div class="service-visual">
+        <div class="svc-visual-icon">🛠️</div>
+        <div class="crosshair" style="top:40%; right:28%">
+          <div class="crosshair-inner"></div>
+        </div>
+        <div class="svc-badge">
+          <div class="svc-badge-label">Economia possível</div>
+          <div class="svc-badge-value">ATÉ 70%</div>
+        </div>
+        <div class="svc-accent-tag"></div>
+      </div>
+    </div>
+
+  </div><!-- /services-wrap -->
+
+  <!-- MATERIAIS -->
+  <section class="materials-section">
+    <div class="mat-header">
+      <div class="section-tag">— Materiais que trabalhamos</div>
+      <h2 class="section-title">Compatibilidade<br/>de Materiais</h2>
+      <p class="section-sub">Trabalhamos com os principais metais e plásticos técnicos utilizados na indústria.</p>
+    </div>
+    <div class="mat-grid">
+      <div class="mat-card">
+        <div class="mat-icon">🔩</div>
+        <div class="mat-name">Aço Carbono</div>
+        <div class="mat-desc">1020, 1045, 4140 e séries SAE/ABNT</div>
+      </div>
+      <div class="mat-card">
+        <div class="mat-icon">✨</div>
+        <div class="mat-name">Aço Inox</div>
+        <div class="mat-desc">304, 316, 420 — alta resistência à corrosão</div>
+      </div>
+      <div class="mat-card">
+        <div class="mat-icon">⚡</div>
+        <div class="mat-name">Alumínio</div>
+        <div class="mat-desc">6061, 7075 — leveza e usinabilidade</div>
+      </div>
+      <div class="mat-card">
+        <div class="mat-icon">🟤</div>
+        <div class="mat-name">Bronze</div>
+        <div class="mat-desc">Buchas, mancais e peças de atrito</div>
+      </div>
+      <div class="mat-card">
+        <div class="mat-icon">🟡</div>
+        <div class="mat-name">Latão</div>
+        <div class="mat-desc">Conexões, válvulas e peças decorativas</div>
+      </div>
+      <div class="mat-card">
+        <div class="mat-icon">⚙</div>
+        <div class="mat-name">Ferro Fundido</div>
+        <div class="mat-desc">Recuperação de carcaças e blocos</div>
+      </div>
+      <div class="mat-card">
+        <div class="mat-icon">🔵</div>
+        <div class="mat-name">Nylon</div>
+        <div class="mat-desc">PA6, PA66 — engrenagens e guias</div>
+      </div>
+      <div class="mat-card">
+        <div class="mat-icon">⬜</div>
+        <div class="mat-name">Polietileno</div>
+        <div class="mat-desc">UHMW-PE — baixo coeficiente de atrito</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESSO -->
+  <section class="process-section">
+    <div class="process-header">
+      <div class="section-tag">— Como trabalhamos</div>
+      <h2 class="section-title">Nosso Processo</h2>
+      <p class="section-sub">Do primeiro contato à entrega, cada etapa é conduzida com rigor técnico e transparência.</p>
+    </div>
+
+    <div class="process-steps">
+      <div class="process-step">
+        <div class="step-circle">01</div>
+        <div class="step-title">Contato</div>
+        <div class="step-desc">Recebemos desenho, foto ou descrição da peça via WhatsApp ou formulário.</div>
+      </div>
+      <div class="process-step">
+        <div class="step-circle">02</div>
+        <div class="step-title">Orçamento</div>
+        <div class="step-desc">Analisamos e enviamos proposta com prazo e valor em até 24 horas.</div>
+      </div>
+      <div class="process-step">
+        <div class="step-circle">03</div>
+        <div class="step-title">Aprovação</div>
+        <div class="step-desc">Aprovação do orçamento e programação da produção na fila de trabalho.</div>
+      </div>
+      <div class="process-step">
+        <div class="step-circle">04</div>
+        <div class="step-title">Usinagem</div>
+        <div class="step-desc">Execução com inspeção dimensional em cada etapa do processo.</div>
+      </div>
+      <div class="process-step">
+        <div class="step-circle">05</div>
+        <div class="step-title">Entrega</div>
+        <div class="step-desc">Peça pronta retirada no local ou enviada pelos Correios / transportadora.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="cta-inner">
+      <div>
+        <h2 class="cta-title">Precisa de Uma Peça?<br/>Fale Conosco Agora.</h2>
+        <p class="cta-sub">Orçamento rápido via WhatsApp ou formulário online. Sem burocracia.</p>
+      </div>
+      <a href="orcamento.html" class="btn-white">⚙ Solicitar Orçamento</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-logo">
+        <div class="footer-logo-text">Torneiro Mecânico</div>
+        <p>Usinagem de precisão para indústrias, agronegócio e manutenção geral.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Navegação</h4>
+        <a href="index.html">Início</a>
+        <a href="servicos.html">Serviços</a>
+        <a href="portfolio.html">Portfólio</a>
+        <a href="orcamento.html">Orçamento</a>
+        <a href="contato.html">Contato</a>
+      </div>
+      <div class="footer-contact">
+        <h4>Contato</h4>
+        <p>📱 (xx) xxxxx-xxxx</p>
+        <p>📧 contato@torneiroX.com.br</p>
+        <p>📍 Cidade — Estado</p>
+        <p style="margin-top:12px;font-size:12px;color:var(--muted)">Seg–Sex: 07h–18h</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 Torneiro Mecânico. Todos os direitos reservados.</div>
+      <div class="footer-steel">⬡ Usinagem de Precisão</div>
+    </div>
+  </footer>
+
+  <!-- WHATSAPP FLOAT -->
+  <a href="https://wa.me/55xxxxxxxxxxx" class="wa-float" target="_blank" title="Falar no WhatsApp">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+    </svg>
+  </a>
+
+</body>
+</html>
